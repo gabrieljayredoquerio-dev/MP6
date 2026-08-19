@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Item Management</title>
+</head>
+<body>
+
+<h1>Item Management System</h1>
+
+Item Name: <input id="itemName" type="text"><br><br>
+Quantity: <input id="quantity" type="number"><br><br>
+Price: <input id="itemPrice" type="number"><br><br>
+
+<div id="buttons">
+  <button onclick="add()">Add Item</button>
+</div>
+
+<p id="message"></p>
+
+<hr>
+
+<h2>Item Records</h2>
+
+<table border="1" cellpadding="8">
+  <thead>
+    <tr>
+      <th>CTR</th>
+      <th>Item Name</th>
+      <th>Quantity</th>
+      <th>Price</th>
+      <th>Total Price</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody id="itemList"></tbody>
+  <tfoot>
+    <tr>
+      <th colspan="4">Grand Total</th>
+      <th id="grandTotal">0</th>
+      <th></th>
+    </tr>
+  </tfoot>
+</table>
+
+<script>
+let items = [];
+let itemCounter = 10001;
+let editIndex = -1;
+
+function getInputs() {
+  let name = document.getElementById("itemName").value.trim();
+  let quantity = Number(document.getElementById("quantity").value);
+  let price = Number(document.getElementById("itemPrice").value);
+
+  if (name === "") {
+    document.getElementById("message").innerText = "Please enter the item name.";
+    return null;
+  }
+  if (quantity <= 0) {
+    document.getElementById("message").innerText = "Quantity must be greater than zero.";
+    return null;
+  }
+  if (price <= 0) {
+    document.getElementById("message").innerText = "Price must be greater than zero.";
+    return null;
+  }
+
+  return {
+    name: name,
+    quantity: quantity,
+    price: price,
+    total: quantity * price
+  };
+}
+
+function resetForm() {
+  document.getElementById("itemName").value = "";
+  document.getElementById("quantity").value = "";
+  document.getElementById("itemPrice").value = "";
+  document.getElementById("buttons").innerHTML = `<button onclick="add()">Add Item</button>`;
+  editIndex = -1;
+}
+
+function add() {
+  let formData = getInputs();
+  if (!formData) return;
+
+  let addedRecordCtr = itemCounter++;
+
+  items.push({
+    ctr: addedRecordCtr,
+    name: formData.name,
+    quantity: formData.quantity,
+    price: formData.price,
+    total: formData.total
+  });
+
+  show();
+  resetForm();
+  document.getElementById("message").innerText = "Record " + addedRecordCtr + " was added successfully.";
+}
+
+function show() {
+  document.getElementById("itemList").innerHTML = items.map((item, index) => `
+    <tr>
+      <td>${item.ctr}</td>
+      <td>${item.name}</td>
+      <td>${item.quantity}</td>
+      <td>${item.price}</td>
+      <td>${item.total}</td>
+      <td>
+        <button onclick="edit(${index})">Update</button>
+        <button onclick="del(${index})">Delete</button>
+      </td>
+    </tr>
+  `).join("");
+
+  document.getElementById("grandTotal").innerText = items.reduce((sum, item) => sum + item.total, 0);
+}
+
+function edit(index) {
+  let item = items[index];
+  editIndex = index;
+  document.getElementById("itemName").value = item.name;
+  document.getElementById("quantity").value = item.quantity;
+  document.getElementById("itemPrice").value = item.price;
+  document.getElementById("buttons").innerHTML = `
+    <button onclick="saveUpdate()">Save Update</button>
+    <button onclick="cancelUpdate()">Cancel Update</button>
+  `;
+  document.getElementById("message").innerText = "You are updating record " + item.ctr;
+}
+
+function saveUpdate() {
+  let formData = getInputs();
+  if (!formData) return;
+
+  let record = items[editIndex];
+  record.name = formData.name;
+  record.quantity = formData.quantity;
+  record.price = formData.price;
+  record.total = formData.total;
+
+  show();
+  resetForm();
+  document.getElementById("message").innerText = "Record " + record.ctr + " was updated successfully.";
+}
+
+function cancelUpdate() {
+  resetForm();
+  document.getElementById("message").innerText = "Update cancelled.";
+}
+
+function del(index) {
+  let record = items[index];
+  items.splice(index, 1);
+  show();
+  document.getElementById("message").innerText = "Record " + record.ctr + " was deleted successfully.";
+}
+</script>
+</body>
+</html>
